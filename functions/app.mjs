@@ -80,7 +80,11 @@ export function createApp({ store, requireUser, BackendError }) {
     try {
       return requireUser(ctx);
     } catch (error) {
-      if (error?.status === 401 || error?.code === 'login_required') return null;
+      if (
+        error?.status === 401
+        || error?.code === 'login_required'
+        || error?.code === 'invalid_user_context'
+      ) return null;
       throw error;
     }
   };
