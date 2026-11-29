@@ -86,3 +86,10 @@ Required Notice: Copyright 2026 kabaker915 (砺锋 LIFENG). Licensed under the P
 ## 致同学
 
 如果你正在自学网络安全，欢迎从「系统课程」页面或「致同学的一封信」开始。发现问题或有更好的题目想法，欢迎提 issue 或 pull request。
+
+## 赛题材料
+
+- `contest/forum-post.md`：StudyHack 作品帖（可直接粘贴到论坛，发布前替换 Qoder 账号/截图附件）
+- `contest/砺锋LIFENG-StudyHack作品报告.docx`：带截图的完整作品报告
+- `contest/letter.md`：致大家的一封信
+- `contest/screenshots/`：报告使用的运行截图
