@@ -334,7 +334,7 @@ export function Bank() {
             <ListChecks size={16} />
             <p>
               想做更多分类挑战？去
-              <a className="text-link" href="https://github.com/kabaker915/lifeng-ctfhub" target="_blank" rel="noreferrer">
+              <a className="text-link" href="https://kabaker915.github.io/lifeng-ctfhub/" target="_blank" rel="noreferrer">
                 砺锋 CTF Hub
               </a>
               刷 Web、密码学、日志与杂项题，进度保存在本机。

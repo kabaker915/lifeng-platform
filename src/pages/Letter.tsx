@@ -218,7 +218,11 @@ export function Letter() {
                 输入 flag 即时判定，进度保存在你自己的浏览器里，不需要登录。
               </p>
               <p>
-                它和主站同名、同风格，但是两个独立项目。你可以在 GitHub 上找到它：
+                它和主站同名、同风格，但是两个独立项目。在线练手：
+                <a href="https://kabaker915.github.io/lifeng-ctfhub/" target="_blank" rel="noreferrer">
+                  kabaker915.github.io/lifeng-ctfhub
+                </a>
+                ；源码在
                 <a href="https://github.com/kabaker915/lifeng-ctfhub" target="_blank" rel="noreferrer">
                   github.com/kabaker915/lifeng-ctfhub
                 </a>
