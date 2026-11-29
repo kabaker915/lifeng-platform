@@ -292,7 +292,7 @@ export function Dashboard() {
 
       <div className="dash-grid">
         <section className="panel panel-plan">
-          <SectionHead title="今日训练" aside={<span className="mono-label">{plan.length} 项</span>} />
+          <SectionHead title="今日训练" aside={<span className="mono-label">{Math.min(plan.length, 3)} 项</span>} />
           <ul className="plan-list">
             {plan.slice(0, 3).map((item, i) => (
               <li key={`${item.title}-${i}`}>

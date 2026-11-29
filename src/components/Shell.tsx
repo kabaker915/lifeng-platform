@@ -6,6 +6,7 @@ import {
 import { useAuth } from '../lib/store';
 import { SITES_MODE } from '../lib/api';
 import { Logo } from './Logo';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 const NAV = [
   {
@@ -168,6 +169,7 @@ export function Shell() {
                 登录同步
               </Link>
             )}
+            <ThemeSwitcher />
             <Link to="/profile" className="avatar avatar-sm" aria-label="打开训练档案">
               {initial}
             </Link>
