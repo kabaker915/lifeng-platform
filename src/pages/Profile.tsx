@@ -6,6 +6,7 @@ import { SITES_MODE } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
 import type { ExamSummary, ProfileResponse, Stats } from '../lib/types';
 import { Heatmap, Radar, RankLine, RankList } from '../components/charts';
+import { LocalBackupPanel } from '../components/LocalBackupPanel';
 import { Bar, Loading, Modal, PageHeader, SectionHead, Tag } from '../components/ui';
 
 export function Profile() {
@@ -138,7 +139,7 @@ export function Profile() {
               {SITES_MODE && !user.isGuest
                 ? 'Qoder 身份 · 训练记录按账号隔离保存'
                 : user.isGuest
-                  ? '游客模式 · 进度保存在当前浏览器的匿名会话，登录后自动合并'
+                  ? '游客模式 · 进度保存在当前浏览器匿名会话，并自动生成可导出的本地快照；登录后自动合并'
                   : <>{user.email} · 加入于 {formatDate(user.createdAt)}</>}
             </p>
             <div className="profile-tags">
@@ -278,6 +279,8 @@ export function Profile() {
           </div>
         </section>
 
+        <LocalBackupPanel />
+
         <section className="panel profile-settings">
           <SectionHead title="账号与数据" aside={<span className="mono-label">{SITES_MODE ? (user.isGuest ? '匿名会话' : 'Qoder 托管') : '本地部署'}</span>} />
           <div className="settings-row">
@@ -302,7 +305,7 @@ export function Profile() {
               <strong>账号</strong>
               <p>
                 {user.isGuest
-                  ? '当前为游客，进度保存在浏览器匿名会话中；登录后会自动合并并跨设备保存。'
+                  ? '当前为游客，进度保存在浏览器匿名会话中，并自动生成本地快照；可在上方导出或导入。登录后会自动合并并跨设备保存。'
                   : SITES_MODE
                     ? '由 Qoder 完成身份验证，站点访问由分享设置管理。'
                     : <>{user.email} · 数据保存在本机的 SQLite 中，不上传云端。</>}

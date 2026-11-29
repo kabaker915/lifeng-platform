@@ -24,7 +24,7 @@ seedDemo();
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -837,6 +837,232 @@ app.post('/api/career/cases/:id/submit', auth, (req, res) => {
     }
   }
   res.json({ result, bestScore: saved.bestScore, delivered: saved.delivered, xpEarned, stats: computeStats(req.user.id) });
+});
+
+// ---------- local backup for guests ----------
+const backupString = (value, max = 160) => (typeof value === 'string' ? value.slice(0, max) : '');
+const backupObject = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+const backupArray = (value) => (Array.isArray(value) ? value : []);
+const backupISO = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? nowISO() : date.toISOString();
+};
+const backupKnownProgress = (type, id) => {
+  if (type === 'note') return notes.some((note) => note.id === id);
+  if (type === 'lesson') return lessonMap.has(id);
+  if (type === 'lab') return labs.some((lab) => lab.id === id);
+  if (type === 'hunt') return huntMap.has(id);
+  return false;
+};
+
+app.get('/api/backup', auth, (req, res) => {
+  const uid = req.user.id;
+  const progressRows = db.prepare(
+    'SELECT item_type, item_id, score, data, updated_at FROM progress WHERE user_id = ?'
+  ).all(uid);
+  const eventRows = db.prepare(
+    'SELECT kind, ref, xp, meta, created_at FROM events WHERE user_id = ? ORDER BY created_at ASC'
+  ).all(uid);
+  const attemptRows = db.prepare(
+    'SELECT question_id, choice, correct, created_at FROM attempts WHERE user_id = ? ORDER BY created_at ASC'
+  ).all(uid);
+  const examRows = db.prepare(
+    'SELECT id, question_ids, answers, started_at, submitted_at, score, total FROM exams WHERE user_id = ? ORDER BY started_at DESC'
+  ).all(uid);
+  const reportRow = db.prepare('SELECT draft, score, feedback FROM reports WHERE user_id = ?').get(uid);
+  const caseRows = db.prepare(
+    'SELECT case_id, score, delivered, data, updated_at FROM case_progress WHERE user_id = ?'
+  ).all(uid);
+
+  res.json({
+    version: 1,
+    exportedAt: nowISO(),
+    user: { nickname: req.user.nickname, isGuest: !!req.user.is_guest },
+    progress: progressRows.map((row) => ({
+      type: row.item_type,
+      id: row.item_id,
+      score: row.score,
+      data: JSON.parse(row.data || '{}'),
+      updatedAt: row.updated_at,
+    })),
+    events: eventRows.map((row) => ({
+      kind: row.kind,
+      ref: row.ref,
+      xp: row.xp,
+      label: JSON.parse(row.meta || '{}').label || '',
+      at: row.created_at,
+    })),
+    attempts: attemptRows.map((row) => ({
+      questionId: row.question_id,
+      choice: row.choice,
+      correct: !!row.correct,
+      at: row.created_at,
+    })),
+    exams: examRows.map((row) => ({
+      id: row.id,
+      questions: JSON.parse(row.question_ids || '[]'),
+      answers: JSON.parse(row.answers || '{}'),
+      startedAt: row.started_at,
+      submittedAt: row.submitted_at,
+      score: row.score,
+      total: row.total,
+    })),
+    mission: getMissionState(uid),
+    report: reportRow
+      ? {
+        draft: JSON.parse(reportRow.draft || '{}'),
+        score: reportRow.score,
+        feedback: JSON.parse(reportRow.feedback || '[]'),
+      }
+      : null,
+    career: {
+      role: getCareerRole(uid),
+      cases: caseRows.map((row) => ({
+        caseId: row.case_id,
+        score: row.score,
+        delivered: !!row.delivered,
+        data: JSON.parse(row.data || '{}'),
+        updatedAt: row.updated_at,
+      })),
+    },
+  });
+});
+
+app.post('/api/backup/restore', auth, (req, res) => {
+  if (!req.isGuest) return fail(res, 403, '请先退出登录，以游客身份导入本地档案');
+  const snapshot = req.body || {};
+  if (snapshot.version !== 1) return fail(res, 400, '备份版本不支持');
+  const uid = req.user.id;
+  const imported = { progress: 0, events: 0, attempts: 0, exams: 0, mission: 0, report: 0, cases: 0 };
+
+  for (const row of backupArray(snapshot.progress).slice(0, 600)) {
+    const type = backupString(row?.type, 20);
+    const id = backupString(row?.id, 80);
+    if (!backupKnownProgress(type, id)) continue;
+    const rawScore = Number(row?.score);
+    const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.floor(rawScore))) : null;
+    upsertProgress(uid, type, id, score, backupObject(row?.data));
+    imported.progress += 1;
+  }
+
+  const existingEvents = new Set(
+    db.prepare('SELECT kind, ref FROM events WHERE user_id = ?').all(uid)
+      .map((row) => `${row.kind}\u0000${row.ref}`)
+  );
+  for (const row of backupArray(snapshot.events).slice(0, 1200)) {
+    const kind = backupString(row?.kind, 20);
+    const ref = backupString(row?.ref, 80);
+    if (!kind || !ref) continue;
+    const key = `${kind}\u0000${ref}`;
+    if (existingEvents.has(key)) continue;
+    const xp = Math.max(0, Math.min(500, Math.floor(Number(row?.xp) || 0)));
+    addEvent(uid, kind, ref, xp, { label: backupString(row?.label, 120) }, backupISO(row?.at));
+    existingEvents.add(key);
+    imported.events += 1;
+  }
+
+  const existingAttempts = new Set(
+    db.prepare('SELECT question_id, created_at FROM attempts WHERE user_id = ?').all(uid)
+      .map((row) => `${row.question_id}\u0000${row.created_at}`)
+  );
+  for (const row of backupArray(snapshot.attempts).slice(0, 1500)) {
+    const questionId = backupString(row?.questionId, 80);
+    const question = questionMap.get(questionId);
+    const choice = Number(row?.choice);
+    if (!question || !Number.isInteger(choice) || choice < 0 || choice > 3) continue;
+    const at = backupISO(row?.at);
+    const key = `${questionId}\u0000${at}`;
+    if (existingAttempts.has(key)) continue;
+    db.prepare(
+      'INSERT INTO attempts (user_id, question_id, choice, correct, exam_id, created_at) VALUES (?, ?, ?, ?, NULL, ?)'
+    ).run(uid, questionId, choice, choice === question.answer ? 1 : 0, at);
+    existingAttempts.add(key);
+    imported.attempts += 1;
+  }
+
+  const existingExamIds = new Set(
+    db.prepare('SELECT id FROM exams WHERE user_id = ?').all(uid).map((row) => row.id)
+  );
+  for (const row of backupArray(snapshot.exams).slice(0, 120)) {
+    const questions = backupArray(row?.questions)
+      .filter((id) => typeof id === 'string' && questionMap.has(id))
+      .slice(0, 60);
+    if (!questions.length) continue;
+    const id = backupString(row?.id, 80) || crypto.randomUUID();
+    if (existingExamIds.has(id)) continue;
+    const total = questions.length;
+    const rawScore = Number(row?.score);
+    const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(total, Math.floor(rawScore))) : null;
+    const startedAt = backupISO(row?.startedAt);
+    const submittedAt = row?.submittedAt ? backupISO(row.submittedAt) : null;
+    try {
+      db.prepare(
+        'INSERT INTO exams (id, user_id, question_ids, answers, started_at, submitted_at, score, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).run(
+        id, uid, JSON.stringify(questions), JSON.stringify(backupObject(row?.answers)),
+        startedAt, submittedAt, score, total
+      );
+      existingExamIds.add(id);
+      imported.exams += 1;
+    } catch {
+      // Exam IDs are global primary keys; skip a collision from another account.
+    }
+  }
+
+  const incomingMission = backupObject(snapshot.mission);
+  const missionHasContent = Object.keys(incomingMission).length > 0 && (
+    Object.values(backupObject(incomingMission.phases)).some(Boolean)
+    || Object.keys(backupObject(incomingMission.tasks)).length > 0
+    || backupArray(incomingMission.evidenceIds).length > 0
+    || Object.values(backupObject(incomingMission.reportDraft)).some((value) => String(value || '').trim() !== '')
+  );
+  if (missionHasContent) {
+    const current = getMissionState(uid);
+    const incomingPhases = backupObject(incomingMission.phases);
+    const phases = { ...(current.phases || {}), ...incomingPhases };
+    for (const [key, value] of Object.entries(incomingPhases)) if (value) phases[key] = true;
+    const evidenceIds = [...new Set([
+      ...(current.evidenceIds || []),
+      ...backupArray(incomingMission.evidenceIds).filter((id) => typeof id === 'string').slice(0, 100),
+    ])];
+    const tasks = { ...(current.tasks || {}), ...backupObject(incomingMission.tasks) };
+    const hasDraft = (draft) => !!draft && Object.values(draft).some((value) => String(value || '').trim() !== '');
+    const incomingDraft = backupObject(incomingMission.reportDraft);
+    const reportDraft = hasDraft(current.reportDraft) ? current.reportDraft : (incomingDraft || current.reportDraft || {});
+    saveMissionState(uid, { ...current, tasks, phases, evidenceIds, reportDraft });
+    imported.mission = 1;
+  }
+
+  const incomingReport = backupObject(snapshot.report);
+  if (Object.keys(incomingReport).length) {
+    const rawScore = Number(incomingReport.score);
+    const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.floor(rawScore))) : null;
+    const draft = JSON.stringify(backupObject(incomingReport.draft));
+    const feedback = JSON.stringify(backupArray(incomingReport.feedback).slice(0, 20));
+    const existing = db.prepare('SELECT score FROM reports WHERE user_id = ?').get(uid);
+    if (!existing) {
+      db.prepare('INSERT INTO reports (user_id, draft, score, feedback, updated_at) VALUES (?, ?, ?, ?, ?)')
+        .run(uid, draft, score, feedback, nowISO());
+      imported.report = 1;
+    } else if ((score ?? -1) > (existing.score ?? -1)) {
+      db.prepare('UPDATE reports SET draft = ?, score = ?, feedback = ?, updated_at = ? WHERE user_id = ?')
+        .run(draft, score, feedback, nowISO(), uid);
+      imported.report = 1;
+    }
+  }
+
+  const incomingCareer = backupObject(snapshot.career);
+  const role = backupString(incomingCareer.role, 40);
+  if (role && roleMap.has(role) && !getCareerRole(uid)) saveCareerRole(uid, role);
+  for (const row of backupArray(incomingCareer.cases).slice(0, 200)) {
+    const caseId = backupString(row?.caseId, 80);
+    if (!caseMap.has(caseId)) continue;
+    const score = Math.max(0, Math.min(100, Math.floor(Number(row?.score) || 0)));
+    saveCaseProgress(uid, caseId, score, row?.delivered === true, backupObject(row?.data));
+    imported.cases += 1;
+  }
+
+  res.json({ ok: true, imported, stats: computeStats(uid) });
 });
 
 // ---------- profile ----------

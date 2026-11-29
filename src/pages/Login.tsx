@@ -271,7 +271,7 @@ export function Login() {
             <button type="button" className="btn btn-ghost btn-block" onClick={continueAsGuest} disabled={busy}>
               继续以游客身份
             </button>
-            <p className="auth-guest-note">游客进度保存在当前浏览器的匿名会话中，登录后自动合并。</p>
+            <p className="auth-guest-note">游客进度保存在当前浏览器的匿名会话，并自动生成本地快照；可在训练档案导出/导入。</p>
             <Link to="/letter" className="auth-letter-link">
               第一次来？先看看致同学的一封信
               <ArrowRight size={12} />

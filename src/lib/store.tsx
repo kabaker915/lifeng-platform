@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { api, setGuestToken } from './api';
-import type { Stats, User } from './types';
+import { saveLocalSnapshot } from './backup';
+import type { BackupSnapshot, Stats, User } from './types';
 
 interface AuthContextValue {
   user: User | null;
@@ -31,21 +32,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
+  const backupTimer = useRef<number | null>(null);
+
+  const saveLocalBackup = useCallback(async () => {
+    try {
+      const snapshot = await api<BackupSnapshot>('/backup');
+      saveLocalSnapshot(snapshot);
+    } catch {
+      // Local backup must never block training.
+    }
+  }, []);
+
+  const scheduleLocalBackup = useCallback(() => {
+    if (backupTimer.current) window.clearTimeout(backupTimer.current);
+    backupTimer.current = window.setTimeout(() => {
+      backupTimer.current = null;
+      void saveLocalBackup();
+    }, 1200);
+  }, [saveLocalBackup]);
 
   const applySession = useCallback((data: SessionResponse) => {
     setUser(data.user);
     setStats(data.stats);
     if (data.user.isGuest) {
       if (data.guestToken) setGuestToken(data.guestToken);
+      scheduleLocalBackup();
     } else {
       setGuestToken(null);
+      if (backupTimer.current) {
+        window.clearTimeout(backupTimer.current);
+        backupTimer.current = null;
+      }
     }
     if (data.merged) {
       window.dispatchEvent(new CustomEvent('lifeng:flash', {
         detail: { kind: 'success', message: '游客进度已合并到账号。' },
       }));
     }
-  }, []);
+  }, [scheduleLocalBackup]);
 
   const establishSession = useCallback(async () => {
     const data = await api<SessionResponse>('/session', { method: 'POST' });
@@ -68,6 +92,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('lifeng:unauthorized', onUnauthorized);
     };
   }, [establishSession]);
+
+  useEffect(() => () => {
+    if (backupTimer.current) window.clearTimeout(backupTimer.current);
+  }, []);
+
+  const applyStats = useCallback((next: Stats) => {
+    setStats(next);
+    if (user?.isGuest) scheduleLocalBackup();
+  }, [scheduleLocalBackup, user?.isGuest]);
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await api<SessionResponse>('/auth/login', { body: { email, password } });
@@ -95,12 +128,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     const data = await api<Stats>('/stats');
-    setStats(data);
-  }, []);
+    applyStats(data);
+  }, [applyStats]);
 
   const value = useMemo(
-    () => ({ user, stats, loading, login, register, logout, startGuest, setStats, setUser, refresh }),
-    [user, stats, loading, login, register, logout, startGuest, refresh]
+    () => ({ user, stats, loading, login, register, logout, startGuest, setStats: applyStats, setUser, refresh }),
+    [user, stats, loading, login, register, logout, startGuest, applyStats, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

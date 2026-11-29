@@ -1212,6 +1212,245 @@ export function createApp({ store, requireUser, BackendError }) {
       });
     }
 
+    if (path === '/api/backup' && method === 'GET') {
+      const [progressRows, events, attempts, exams, mission, report, role, cases] = await Promise.all([
+        store.getProgress(uid),
+        store.getEvents(uid),
+        store.getAttempts(uid),
+        store.getExams(uid),
+        store.getMission(uid),
+        store.getReport(uid),
+        store.getCareerRole(uid),
+        store.getCaseProgress(uid),
+      ]);
+      return json({
+        version: 1,
+        exportedAt: nowISO(),
+        user: { nickname: isGuest ? '游客' : (user?.name || '砺锋学员'), isGuest },
+        progress: (progressRows || []).map((row) => ({
+          type: row.item_type,
+          id: row.item_id,
+          score: row.score,
+          data: asJson(row.data) || {},
+          updatedAt: row.updated_at,
+        })),
+        events: (events || []).map((row) => ({
+          kind: row.kind,
+          ref: row.ref,
+          xp: row.xp,
+          label: asJson(row.meta)?.label || '',
+          at: row.created_at,
+        })),
+        attempts: (attempts || []).map((row) => ({
+          questionId: row.question_id,
+          choice: row.choice,
+          correct: !!row.correct,
+          at: row.created_at,
+        })),
+        exams: (exams || []).map((row) => ({
+          id: row.id,
+          questions: asJson(row.question_ids) || [],
+          answers: asJson(row.answers) || {},
+          startedAt: row.started_at,
+          submittedAt: row.submitted_at,
+          score: row.score,
+          total: row.total,
+        })),
+        mission: asJson(mission) || null,
+        report: report
+          ? {
+            draft: asJson(report.draft) || {},
+            score: report.score,
+            feedback: asJson(report.feedback) || [],
+          }
+          : null,
+        career: {
+          role: role || null,
+          cases: (cases || []).map((row) => ({
+            caseId: row.case_id,
+            score: row.score,
+            delivered: !!row.delivered,
+            data: asJson(row.data) || {},
+            updatedAt: row.updated_at,
+          })),
+        },
+      });
+    }
+
+    if (path === '/api/backup/restore' && method === 'POST') {
+      if (!isGuest) return json({ error: '请先退出登录，以游客身份导入本地档案' }, 403);
+      const snapshot = await readJson(request, 1000000);
+      if (snapshot.version !== 1) fail('invalid_input', 400);
+      const imported = { progress: 0, events: 0, attempts: 0, exams: 0, mission: 0, report: 0, cases: 0 };
+      const text = (value, max = 160) => (typeof value === 'string' ? value.slice(0, max) : '');
+      const object = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+      const arr = (value) => (Array.isArray(value) ? value : []);
+      const iso = (value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? nowISO() : date.toISOString();
+      };
+      const knownProgress = (type, id) => {
+        if (type === 'note') return NOTE_MAP.has(id);
+        if (type === 'lesson') return lessonMap.has(id);
+        if (type === 'lab') return LAB_MAP.has(id);
+        if (type === 'hunt') return huntMap.has(id);
+        return false;
+      };
+
+      const progressMap = await getProgress(uid);
+      for (const row of arr(snapshot.progress).slice(0, 600)) {
+        const type = text(row?.type, 20);
+        const id = text(row?.id, 80);
+        if (!knownProgress(type, id)) continue;
+        const rawScore = Number(row?.score);
+        const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.floor(rawScore))) : null;
+        const existing = progressMap.get(`${type}:${id}`);
+        if (existing) {
+          if ((score ?? -1) > (existing.score ?? -1)) {
+            await store.updateProgress(uid, existing.id, {
+              score,
+              data: object(row?.data),
+              updated_at: nowISO(),
+            });
+          }
+        } else {
+          await store.insertProgress({
+            id: crypto.randomUUID(),
+            owner_id: uid,
+            item_type: type,
+            item_id: id,
+            score,
+            data: object(row?.data),
+            updated_at: nowISO(),
+          });
+        }
+        imported.progress += 1;
+      }
+
+      const existingEvents = new Set(
+        (await store.getEvents(uid)).map((row) => `${row.kind}\u0000${row.ref}`)
+      );
+      for (const row of arr(snapshot.events).slice(0, 1200)) {
+        const kind = text(row?.kind, 20);
+        const ref = text(row?.ref, 80);
+        if (!kind || !ref) continue;
+        const key = `${kind}\u0000${ref}`;
+        if (existingEvents.has(key)) continue;
+        const xp = Math.max(0, Math.min(500, Math.floor(Number(row?.xp) || 0)));
+        await store.insertEvent({
+          id: crypto.randomUUID(),
+          owner_id: uid,
+          kind,
+          ref,
+          xp,
+          meta: { label: text(row?.label, 120) },
+          created_at: iso(row?.at),
+        });
+        existingEvents.add(key);
+        imported.events += 1;
+      }
+
+      const existingAttempts = new Set(
+        (await store.getAttempts(uid)).map((row) => `${row.question_id}\u0000${row.created_at}`)
+      );
+      for (const row of arr(snapshot.attempts).slice(0, 1500)) {
+        const questionId = text(row?.questionId, 80);
+        const question = questionMap.get(questionId);
+        const choice = Number(row?.choice);
+        if (!question || !Number.isInteger(choice) || choice < 0 || choice > 3) continue;
+        const at = iso(row?.at);
+        const key = `${questionId}\u0000${at}`;
+        if (existingAttempts.has(key)) continue;
+        await store.insertAttempt({
+          id: crypto.randomUUID(),
+          owner_id: uid,
+          question_id: questionId,
+          choice,
+          correct: choice === question.answer,
+          exam_id: null,
+          created_at: at,
+        });
+        existingAttempts.add(key);
+        imported.attempts += 1;
+      }
+
+      for (const row of arr(snapshot.exams).slice(0, 120)) {
+        const questions = arr(row?.questions)
+          .filter((id) => typeof id === 'string' && questionMap.has(id))
+          .slice(0, 60);
+        if (!questions.length) continue;
+        const total = questions.length;
+        const rawScore = Number(row?.score);
+        const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(total, Math.floor(rawScore))) : null;
+        await store.insertExam({
+          id: crypto.randomUUID(),
+          owner_id: uid,
+          question_ids: questions,
+          answers: object(row?.answers),
+          started_at: iso(row?.startedAt),
+          submitted_at: row?.submittedAt ? iso(row.submittedAt) : null,
+          score,
+          total,
+        });
+        imported.exams += 1;
+      }
+
+      const incomingMission = object(snapshot.mission);
+      const missionHasContent = Object.keys(incomingMission).length > 0 && (
+        Object.values(object(incomingMission.phases)).some(Boolean)
+        || Object.keys(object(incomingMission.tasks)).length > 0
+        || arr(incomingMission.evidenceIds).length > 0
+        || Object.values(object(incomingMission.reportDraft)).some((value) => String(value || '').trim() !== '')
+      );
+      if (missionHasContent) {
+        const current = object(await store.getMission(uid));
+        const incomingPhases = object(incomingMission.phases);
+        const phases = { ...object(current.phases), ...incomingPhases };
+        for (const [key, value] of Object.entries(incomingPhases)) if (value) phases[key] = true;
+        const evidenceIds = [...new Set([
+          ...arr(current.evidenceIds),
+          ...arr(incomingMission.evidenceIds).filter((id) => typeof id === 'string').slice(0, 100),
+        ])];
+        const tasks = { ...object(current.tasks), ...object(incomingMission.tasks) };
+        const hasDraft = (draft) => !!draft && Object.values(draft).some((value) => String(value || '').trim() !== '');
+        const incomingDraft = object(incomingMission.reportDraft);
+        const reportDraft = hasDraft(current.reportDraft) ? current.reportDraft : (incomingDraft || current.reportDraft || {});
+        await store.saveMission(uid, { ...current, tasks, phases, evidenceIds, reportDraft });
+        imported.mission = 1;
+      }
+
+      const incomingReport = object(snapshot.report);
+      if (Object.keys(incomingReport).length) {
+        const existing = await store.getReport(uid);
+        const rawScore = Number(incomingReport.score);
+        const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.floor(rawScore))) : null;
+        if (!existing || (score ?? -1) > (existing.score ?? -1)) {
+          await store.saveReport(uid, {
+            draft: object(incomingReport.draft),
+            score,
+            feedback: arr(incomingReport.feedback).slice(0, 20),
+            keepScore: false,
+          });
+          imported.report = 1;
+        }
+      }
+
+      const incomingCareer = object(snapshot.career);
+      const role = text(incomingCareer.role, 40);
+      if (role && roleMap.has(role) && !(await store.getCareerRole(uid))) {
+        await store.saveCareerRole(uid, role);
+      }
+      for (const row of arr(incomingCareer.cases).slice(0, 200)) {
+        const caseId = text(row?.caseId, 80);
+        if (!caseMap.has(caseId)) continue;
+        const score = Math.max(0, Math.min(100, Math.floor(Number(row?.score) || 0)));
+        await store.saveCaseProgress(uid, caseId, score, row?.delivered === true, object(row?.data));
+        imported.cases += 1;
+      }
+
+      return json({ ok: true, imported, stats: await statsFor(uid) });
+    }
+
     if (path === '/api/profile' && method === 'GET') {
       const [userProfile, stats, examRows] = await Promise.all([
         publicUser(uid, user, isGuest),

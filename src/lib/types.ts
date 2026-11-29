@@ -544,3 +544,63 @@ export interface CareerCaseDetail {
   progress: CareerCaseProgress | null;
   result: CareerCaseResult | null;
 }
+
+export interface BackupProgressItem {
+  type: string;
+  id: string;
+  score: number | null;
+  data: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface BackupEventItem {
+  kind: string;
+  ref: string;
+  xp: number;
+  label: string;
+  at: string;
+}
+
+export interface BackupAttemptItem {
+  questionId: string;
+  choice: number;
+  correct: boolean;
+  at: string;
+}
+
+export interface BackupExamItem {
+  id: string;
+  questions: string[];
+  answers: Record<string, number>;
+  startedAt: string;
+  submittedAt: string | null;
+  score: number | null;
+  total: number;
+}
+
+export interface BackupCaseItem {
+  caseId: string;
+  score: number;
+  delivered: boolean;
+  data: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface BackupSnapshot {
+  version: number;
+  exportedAt: string;
+  user: { nickname: string; isGuest: boolean };
+  progress: BackupProgressItem[];
+  events: BackupEventItem[];
+  attempts: BackupAttemptItem[];
+  exams: BackupExamItem[];
+  mission: Record<string, unknown> | null;
+  report: { draft: Record<string, unknown>; score: number | null; feedback: unknown } | null;
+  career: { role: string | null; cases: BackupCaseItem[] };
+}
+
+export interface BackupRestoreResult {
+  ok: boolean;
+  imported: Record<string, number>;
+  stats: Stats;
+}
