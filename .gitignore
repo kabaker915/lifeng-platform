@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.data/
+*.log
+.DS_Store
+
+# local site metadata
+.env.sites
+*.qoder.site
+
+# independent CTF Hub repo
+lifeng-ctfhub/
