@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, ChevronRight, FlaskConical, ListChecks, Target, Code2, Award, X,
+  ArrowRight, BookOpen, ChevronRight, FlaskConical, ListChecks, Mail, Scale, Target, Code2, Award, X,
 } from 'lucide-react';
 import { useAuth } from '../lib/store';
 import { api, relativeDay } from '../lib/api';
 import type { RoadmapModule, RoadmapStage } from '../lib/types';
 import { Heatmap, PhaseDots, Radar, RankLine } from '../components/charts';
-import { Bar, SectionHead, Tag } from '../components/ui';
+import { Bar, Modal, SectionHead, Tag } from '../components/ui';
 import { CareerStrip } from '../components/CareerStrip';
 
 const TYPE_META: Record<string, { label: string; route: (m: RoadmapModule) => string; icon: typeof BookOpen }> = {
@@ -31,6 +31,15 @@ function greeting() {
 export function Dashboard() {
   const { user, stats } = useAuth();
   const [stages, setStages] = useState<RoadmapStage[] | null>(null);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const [letterSeen, setLetterSeen] = useState(() => {
+    try {
+      return window.localStorage.getItem('lifeng_letter_prompt_seen_v1') === '1'
+        || window.localStorage.getItem('lifeng_welcome_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [welcomeHidden, setWelcomeHidden] = useState(() => {
     try {
       return window.localStorage.getItem('lifeng_welcome_dismissed') === '1';
@@ -39,7 +48,41 @@ export function Dashboard() {
     }
   });
 
-  const welcomeVisible = !!user?.isGuest && stats?.xp === 0 && !welcomeHidden;
+  const isNewUser = !!stats
+    && stats.xp === 0
+    && stats.answered === 0
+    && stats.notesDone === 0
+    && stats.lessonsDone === 0
+    && stats.labsDone === 0
+    && stats.huntsDone === 0
+    && stats.examsTaken === 0
+    && stats.missionPhases === 0
+    && stats.recent.length === 0;
+
+  const welcomeVisible = isNewUser && !welcomeHidden;
+
+  const markLetterSeen = () => {
+    setLetterSeen(true);
+    try {
+      window.localStorage.setItem('lifeng_letter_prompt_seen_v1', '1');
+    } catch {
+      // localStorage may be unavailable; hiding for this session is enough.
+    }
+  };
+
+  const closeLetterPrompt = () => {
+    markLetterSeen();
+    setLetterOpen(false);
+  };
+
+  useEffect(() => {
+    if (!stats) return;
+    if (!isNewUser) {
+      setLetterOpen(false);
+      return;
+    }
+    if (!letterSeen) setLetterOpen(true);
+  }, [stats, isNewUser, letterSeen]);
 
   const dismissWelcome = () => {
     setWelcomeHidden(true);
@@ -67,6 +110,10 @@ export function Dashboard() {
   const dateText = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
 
   const plan: { tag: string; title: string; meta: string; to: string; icon: typeof BookOpen }[] = [];
+  if (isNewUser) {
+    plan.push({ tag: '第一步', title: '网络安全法规速览', meta: '5 分钟 · 先知道红线', to: '/letter#law', icon: Scale });
+    plan.push({ tag: '开始', title: '读一封信：为什么做砺锋', meta: '5 分钟 · 先找到方向', to: '/letter', icon: Mail });
+  }
   if (nextModule) {
     const meta = TYPE_META[nextModule.type];
     plan.push({ tag: meta.label, title: nextModule.title, meta: `${nextModule.minutes} 分钟 · ${nextModule.detail}`, to: meta.route(nextModule), icon: meta.icon });
@@ -102,6 +149,8 @@ export function Dashboard() {
           <p className="dash-status">
             {stages === null ? (
               '正在载入训练进度。'
+            ) : isNewUser ? (
+              <>第一次来？先读法规与信，再按一条清晰的路开始，不用先想清楚所有名词。</>
             ) : currentStage ? (
               <>
                 你在 <strong>阶段 {String(currentStage.no).padStart(2, '0')} · {currentStage.title}</strong>。
@@ -112,13 +161,27 @@ export function Dashboard() {
             )}
           </p>
           <div className="dash-cta">
-            <Link className="btn btn-primary" to={nextModule ? TYPE_META[nextModule.type].route(nextModule) : '/roadmap'}>
-              {nextModule ? '继续训练' : '打开路线'}
-              <ArrowRight size={16} />
-            </Link>
-            <Link className="btn btn-secondary" to="/roadmap">
-              查看路线
-            </Link>
+            {isNewUser ? (
+              <>
+                <Link className="btn btn-primary" to="/letter#law">
+                  先读法规与信
+                  <ArrowRight size={16} />
+                </Link>
+                <Link className="btn btn-secondary" to="/courses/course-web/lessons/l-web-01">
+                  直接开始第一课
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link className="btn btn-primary" to={nextModule ? TYPE_META[nextModule.type].route(nextModule) : '/roadmap'}>
+                  {nextModule ? '继续训练' : '打开路线'}
+                  <ArrowRight size={16} />
+                </Link>
+                <Link className="btn btn-secondary" to="/roadmap">
+                  查看路线
+                </Link>
+              </>
+            )}
           </div>
           <div className="dash-stats">
             <div className="dash-stat">
@@ -152,53 +215,71 @@ export function Dashboard() {
         </div>
       </section>
 
+      <section className="law-strip">
+        <div className="law-strip-main">
+          <span className="mono-label">第一步 · 法规与边界</span>
+          <h2>先知道红线，再动手</h2>
+          <p>
+            未经授权测试可能触犯《网络安全法》《数据安全法》《个人信息保护法》与《刑法》第 285/286 条。
+            只测授权资产，数据最小化，发现漏洞先报告。
+          </p>
+        </div>
+        <Link className="btn btn-secondary btn-sm" to="/letter#law">
+          读法规速览
+          <ArrowRight size={14} />
+        </Link>
+      </section>
+
       {welcomeVisible && (
         <section className="welcome-ramp" aria-labelledby="welcome-title">
           <div className="welcome-main">
             <div className="welcome-head">
-              <span className="welcome-tag mono">游客可用 · 先试试看</span>
-              <h2 id="welcome-title">不用注册，先完成一件小事。</h2>
+              <span className="welcome-tag mono">{user?.isGuest ? '第一次来 · 先读法规' : '第一次来 · 从这里开始'}</span>
+              <h2 id="welcome-title">先读法规与信，再完成第一件小事。</h2>
             </div>
             <p className="welcome-lede">
-              你现在以游客身份使用，进度会自动保存在当前浏览器。以后登录，进度会自动合并到账号，换设备也能继续。
+              先用 10 分钟读法规速览和一封信：知道红线在哪、平台是什么、题目不够去哪里练。
+              读完再选方向，比直接扎进靶场更省时间。
+              {user?.isGuest && ' 你现在是游客，进度会保存在当前浏览器，登录后自动合并。'}
             </p>
             <ol className="welcome-steps">
               <li>
-                <Link to="/roadmap/note/n-http">
+                <Link to="/letter#law">
                   <span className="welcome-step-no mono">01</span>
                   <span className="welcome-step-main">
-                    <strong>读懂一个 HTTP 请求</strong>
-                    <span>12 分钟 · 建立共同语言</span>
+                    <strong>法规与一封信</strong>
+                    <span>10 分钟 · 先知道红线，再找方向</span>
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses/course-web/lessons/l-web-01">
+                  <span className="welcome-step-no mono">02</span>
+                  <span className="welcome-step-main">
+                    <strong>系统课程第一课</strong>
+                    <span>18 分钟 · 读懂一次请求</span>
                   </span>
                 </Link>
               </li>
               <li>
                 <Link to="/labs/lab-sqli">
-                  <span className="welcome-step-no mono">02</span>
+                  <span className="welcome-step-no mono">03</span>
                   <span className="welcome-step-main">
                     <strong>在仿真商城绕过登录</strong>
                     <span>25 分钟 · 第一次拿到 Flag</span>
                   </span>
                 </Link>
               </li>
-              <li>
-                <Link to="/bank?topic=basics">
-                  <span className="welcome-step-no mono">03</span>
-                  <span className="welcome-step-main">
-                    <strong>做一组基础题</strong>
-                    <span>10 分钟 · 看看自己的直觉</span>
-                  </span>
-                </Link>
-              </li>
             </ol>
             <div className="welcome-actions">
-              <Link className="btn btn-primary btn-sm" to="/roadmap/note/n-http">
-                从第一课开始
+              <Link className="btn btn-primary btn-sm" to="/letter#law">
+                先读法规与信
                 <ArrowRight size={14} />
               </Link>
-              <Link className="btn btn-ghost btn-sm" to="/roadmap">看完整路线</Link>
+              <Link className="btn btn-ghost btn-sm" to="/courses/course-web/lessons/l-web-01">直接开始第一课</Link>
+              <Link className="text-link" to="/roadmap">看完整路线</Link>
               <Link className="text-link" to="/career">选岗位方向</Link>
-              <Link className="text-link welcome-login" to="/login">登录同步进度</Link>
+              {user?.isGuest && <Link className="text-link welcome-login" to="/login">登录同步进度</Link>}
             </div>
           </div>
           <button type="button" className="welcome-dismiss" onClick={dismissWelcome} aria-label="关闭新手引导">
@@ -342,6 +423,43 @@ export function Dashboard() {
           </div>
         </section>
       </div>
+
+      <Modal
+        open={letterOpen}
+        onClose={closeLetterPrompt}
+        title="第一次来？先花 10 分钟读法规与信"
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={closeLetterPrompt}>随便看看</button>
+            <Link className="btn btn-secondary btn-sm" to="/courses/course-web/lessons/l-web-01" onClick={closeLetterPrompt}>
+              直接开始第一课
+            </Link>
+            <Link className="btn btn-primary btn-sm" to="/letter#law" onClick={closeLetterPrompt}>
+              先读法规与信
+              <ArrowRight size={14} />
+            </Link>
+          </>
+        }
+      >
+        <div className="letter-prompt">
+          <p>砺锋有系统课程、靶场、题库和演练。第一次来，先知道红线，再找方向。</p>
+          <ol>
+            <li>
+              <strong>先读法规速览</strong>
+              <span>5 分钟，知道授权、数据与《刑法》第 285/286 条的边界。</span>
+            </li>
+            <li>
+              <strong>再读一封信</strong>
+              <span>5 分钟，知道平台是什么、题目不够去哪练。</span>
+            </li>
+            <li>
+              <strong>然后开始第一课</strong>
+              <span>18 分钟，读懂一个 HTTP 请求，建立共同语言。</span>
+            </li>
+          </ol>
+          <p className="muted-text">这个提示只出现一次；之后可以从左侧「致同学的一封信」随时打开法规与信件。</p>
+        </div>
+      </Modal>
     </div>
   );
 }

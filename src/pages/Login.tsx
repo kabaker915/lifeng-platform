@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { useAuth, useToast } from '../lib/store';
 import { SITES_MODE } from '../lib/api';
@@ -270,6 +270,10 @@ export function Login() {
               继续以游客身份
             </button>
             <p className="auth-guest-note">游客进度保存在当前浏览器的匿名会话中，登录后自动合并。</p>
+            <Link to="/letter" className="auth-letter-link">
+              第一次来？先看看致同学的一封信
+              <ArrowRight size={12} />
+            </Link>
           </div>
         </div>
       </section>

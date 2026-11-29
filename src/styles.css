@@ -9639,3 +9639,126 @@ input, select, textarea {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ============================================================
+   First-visit letter prompt
+   ============================================================ */
+.letter-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.letter-prompt p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-muted);
+}
+
+.letter-prompt ol {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.letter-prompt li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.letter-prompt li strong {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.letter-prompt li span {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.auth-letter-link {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  font-size: 11px;
+  color: var(--amber);
+}
+
+.auth-letter-link:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Law-first onboarding
+   ============================================================ */
+.law-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: linear-gradient(90deg, var(--amber-wash), transparent 60%), var(--surface);
+}
+
+.law-strip-main h2 {
+  font-size: 17px;
+  margin: 5px 0 4px;
+}
+
+.law-strip-main p {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.7;
+  max-width: 84ch;
+}
+
+.letter-law {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.letter-law-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  background: var(--paper-2);
+}
+
+.letter-law-item strong {
+  font-size: 12.5px;
+  color: var(--paper-ink);
+}
+
+.letter-law-item span {
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--paper-muted);
+}
+
+@media (max-width: 760px) {
+  .law-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.letter-body section {
+  scroll-margin-top: 86px;
+}

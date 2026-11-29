@@ -9,10 +9,16 @@ import { Logo } from './Logo';
 
 const NAV = [
   {
-    label: '训练',
+    label: '开始',
     items: [
       { to: '/', label: '作战台', icon: Gauge, end: true },
+      { to: '/letter', label: '致同学的一封信', icon: Mail },
       { to: '/courses', label: '系统课程', icon: BookOpen },
+    ],
+  },
+  {
+    label: '训练',
+    items: [
       { to: '/roadmap', label: '进阶路线', icon: Milestone },
       { to: '/labs', label: '靶场', icon: FlaskConical },
       { to: '/hunt', label: '漏洞猎场', icon: Crosshair },
@@ -28,10 +34,7 @@ const NAV = [
   },
   {
     label: '档案',
-    items: [
-      { to: '/profile', label: '训练档案', icon: Fingerprint },
-      { to: '/letter', label: '致同学的一封信', icon: Mail },
-    ],
+    items: [{ to: '/profile', label: '训练档案', icon: Fingerprint }],
   },
 ];
 

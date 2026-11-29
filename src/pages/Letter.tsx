@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
 
 interface PracticeSite {
@@ -126,6 +127,20 @@ const SITES: PracticeSite[] = [
 ];
 
 export function Letter() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - 86;
+      window.scrollTo({ top, behavior: 'auto' });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
+
   return (
     <div className="note-page letter-page">
       <Link to="/" className="back-link">作战台</Link>
@@ -136,13 +151,13 @@ export function Letter() {
             <span className="paper-kicker mono">A LETTER · 写在开课前</span>
             <h1>致每一位想认真学习网络安全的同学</h1>
             <p className="paper-summary">
-              这不是一份课程广告，也不是「三个月成为黑客」的承诺。它只是一封说明信：我为什么做砺锋，
-              它能给你什么，不能给你什么，以及当你觉得题目不够时，该去哪里继续练。
+              这不是一份课程广告，也不是「三个月成为黑客」的承诺。它只是一封说明信：学安全为什么先学法规，
+              我为什么做砺锋，它能给你什么，不能给你什么，以及当你觉得题目不够时，该去哪里继续练。
             </p>
             <div className="paper-meta mono">
               <span>2026 年 11 月 29 日</span>
               <span>砺锋维护者</span>
-              <span>约 8 分钟</span>
+              <span>约 10 分钟</span>
             </div>
           </header>
 
@@ -161,8 +176,66 @@ export function Letter() {
               </p>
             </section>
 
+            <section id="law">
+              <h2>二、第一步不是工具，是法规</h2>
+              <p>
+                很多人学安全的第一反应是装工具、找靶场。但在中国境内，第一件事应该是知道红线在哪里：
+                未经授权访问、获取数据、控制或破坏系统，不只是「违规」，可能直接触犯刑法。
+                技术可以慢慢学，边界必须先清楚。
+              </p>
+              <div className="letter-law">
+                <div className="letter-law-item">
+                  <strong>《网络安全法》</strong>
+                  <span>
+                    现行版本为 2025 年修正、2026 年 1 月 1 日起施行。不得从事非法侵入他人网络、
+                    干扰网络正常功能、窃取网络数据等危害网络安全的活动。
+                  </span>
+                </div>
+                <div className="letter-law-item">
+                  <strong>《数据安全法》</strong>
+                  <span>
+                    以合法、正当的方式处理数据，不得窃取或以其他非法方式获取数据；
+                    重要数据与核心数据有更严格的保护要求。
+                  </span>
+                </div>
+                <div className="letter-law-item">
+                  <strong>《个人信息保护法》</strong>
+                  <span>
+                    处理个人信息要遵循最小必要、告知同意等原则。测试中遇到个人信息，
+                    不收集、不导出、不传播。
+                  </span>
+                </div>
+                <div className="letter-law-item">
+                  <strong>《刑法》第 285 / 286 条</strong>
+                  <span>
+                    非法侵入计算机信息系统、非法获取数据、非法控制或破坏系统，可能构成犯罪；
+                    提供专门工具、帮助他人实施相关犯罪也可能被追责。
+                  </span>
+                </div>
+                <div className="letter-law-item">
+                  <strong>配套法规</strong>
+                  <span>
+                    《网络数据安全管理条例》《关键信息基础设施安全保护条例》等，
+                    对数据处理与关键信息基础设施保护提出更具体的要求。
+                  </span>
+                </div>
+              </div>
+              <div className="letter-quote">
+                <ShieldCheck size={16} />
+                <p>
+                  学安全的第一个动作不是扫描，而是确认授权：资产范围、时间窗、禁止动作、应急联系人，
+                  四项都写清楚。没有书面授权，就只在自己的靶场和公开练习平台里动手。
+                </p>
+              </div>
+              <p className="letter-note">
+                以下是学习摘要，不构成法律意见；请以
+                <a href="https://flk.npc.gov.cn/" target="_blank" rel="noreferrer">国家法律法规数据库</a>
+                的现行正式文本为准。开始任何测试前，先读一遍授权书模板与相关条款。
+              </p>
+            </section>
+
             <section id="what">
-              <h2>二、砺锋是什么，不是什么</h2>
+              <h2>三、砺锋是什么，不是什么</h2>
               <p>
                 砺锋是一个可以合法动手的训练场：系统课程、仿真靶场、代码审计、主题题库、综合演练与岗位实战。
                 所有域名、账号、订单与数据都是虚构的（统一使用 <code>.test</code> 域名），
@@ -183,7 +256,7 @@ export function Letter() {
             </section>
 
             <section id="practice">
-              <h2>三、题目不够，去哪里练</h2>
+              <h2>四、题目不够，去哪里练</h2>
               <p>
                 下面这些是我自己会推荐给同学的公开练习站点。它们大多免费或有免费额度，
                 覆盖 Web、CTF、密码学、蓝队与完整靶机。具体规则与收费以各站最新说明为准。
@@ -211,7 +284,7 @@ export function Letter() {
             </section>
 
             <section id="ctfhub">
-              <h2>四、砺锋 CTF Hub：专门用来巩固的题库</h2>
+              <h2>五、砺锋 CTF Hub：专门用来巩固的题库</h2>
               <p>
                 平台内的题目以「讲清楚原理」为主，数量有限。为了给想反复练手的同学一个更纯粹的刷题区，
                 我另外做了一个独立的「砺锋 CTF Hub」：按 Web、密码学、日志分析、杂项分类的挑战题库，
@@ -231,7 +304,7 @@ export function Letter() {
             </section>
 
             <section id="rules">
-              <h2>五、三条底线</h2>
+              <h2>六、三条底线</h2>
               <ol>
                 <li>
                   <strong>只测授权资产。</strong> 没有书面授权，不扫描、不探测、不利用。
@@ -251,7 +324,7 @@ export function Letter() {
             </section>
 
             <section id="license">
-              <h2>六、关于使用与许可</h2>
+              <h2>七、关于使用与许可</h2>
               <p>
                 砺锋主站与 CTF Hub 的代码以 <strong>PolyForm Noncommercial 1.0.0</strong> 授权，
                 课程、题目与文档内容以 <strong>CC BY-NC-SA 4.0</strong> 授权：
@@ -268,7 +341,7 @@ export function Letter() {
             </section>
 
             <section id="closing">
-              <h2>七、写给你</h2>
+              <h2>八、写给你</h2>
               <p>
                 如果你现在还在打基础，别急。把 HTTP、Linux、一门脚本语言和授权边界学扎实，
                 比背一百个 payload 更有用。如果你已经能独立完成一次验证，试着把过程写成别人能复现的报告，
@@ -290,12 +363,22 @@ export function Letter() {
         <aside className="note-side letter-side">
           <div className="side-card">
             <span className="mono-label">本信目录</span>
+            <a href="#law" className="side-link">第一步：网络安全法规 <ArrowRight size={13} /></a>
             <a href="#why" className="side-link">为什么要做砺锋 <ArrowRight size={13} /></a>
             <a href="#what" className="side-link">它是什么，不是什么 <ArrowRight size={13} /></a>
             <a href="#practice" className="side-link">题目不够去哪里练 <ArrowRight size={13} /></a>
             <a href="#ctfhub" className="side-link">砺锋 CTF Hub <ArrowRight size={13} /></a>
             <a href="#rules" className="side-link">三条底线 <ArrowRight size={13} /></a>
             <a href="#license" className="side-link">使用与许可 <ArrowRight size={13} /></a>
+          </div>
+
+          <div className="side-card">
+            <span className="mono-label">法规原文</span>
+            <p className="course-desc">在国家法律法规数据库中检索《网络安全法》《数据安全法》《个人信息保护法》与《刑法》的现行文本。</p>
+            <a href="https://flk.npc.gov.cn/" target="_blank" rel="noreferrer" className="side-link">
+              国家法律法规数据库
+              <ArrowRight size={13} />
+            </a>
           </div>
 
           <div className="side-card">
