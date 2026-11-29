@@ -243,22 +243,24 @@ export function Login() {
                 </button>
               </form>
 
-              <div className="demo-box">
-                <div className="demo-head">
-                  <span className="mono-label">演示档案</span>
-                  <span className="demo-meta mono">LV.3 猎手 · 1348 XP</span>
+              {!SITES_MODE && (
+                <div className="demo-box">
+                  <div className="demo-head">
+                    <span className="mono-label">演示档案</span>
+                    <span className="demo-meta mono">LV.3 猎手 · 1348 XP</span>
+                  </div>
+                  <p className="demo-text">
+                    已经带着完整训练记录：三个靶场、两个审计挑战、一次完整演练与一份 100 分报告。
+                    <br />
+                    <span className="mono">demo@lifeng.test / lifeng2026</span>
+                    <br />
+                    演示档案为固定数据，不合并游客进度。
+                  </p>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={enterDemo} disabled={busy}>
+                    以演示账号进入
+                  </button>
                 </div>
-                <p className="demo-text">
-                  已经带着完整训练记录：三个靶场、两个审计挑战、一次完整演练与一份 100 分报告。
-                  <br />
-                  <span className="mono">demo@lifeng.test / lifeng2026</span>
-                  <br />
-                  演示档案为固定数据，不合并游客进度。
-                </p>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={enterDemo} disabled={busy}>
-                  以演示账号进入
-                </button>
-              </div>
+              )}
 
               <p className="auth-note">所有演练资产均为虚构域名（.test），仅用于本地教学。</p>
             </>
