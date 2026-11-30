@@ -2,14 +2,14 @@
 
 ## 成片
 
-- `lifeng-promo.mp4`：1600×900，31.8 秒，60fps，H.264，**无配音、无字幕**，约 3.1 MB
+- `lifeng-promo.mp4`：1600×900，31.8 秒，60fps，H.264 CRF 14，**无配音、无字幕**，约 2.9 MB（2026-11-30 高画质重录版）
 - `cover.png`：1600×900 视频封面
 - `outro.png`：片尾卡（视频中已使用，可单独复用）
 
 ### 竖版 90fps 双版本（见 `vertical/`）
 
-- `vertical/lifeng-vertical-regular-90fps.mp4`：1080×1920，48.3 秒，90fps，常规宣传版；blend 插帧
-- `vertical/lifeng-vertical-webcoding-90fps.mp4`：1080×1920，48 秒，90fps，Web Coding 技术版；blend 插帧
+- `vertical/lifeng-vertical-regular-90fps.mp4`：1080×1920，48.3 秒，90fps，常规宣传版；blend 插帧，CRF 14 高码率重制（约 17 MB）
+- `vertical/lifeng-vertical-webcoding-90fps.mp4`：1080×1920，48 秒，90fps，Web Coding 技术版；blend 插帧，CRF 14 高码率重制（约 27 MB）
 - `vertical/口播-常规版.md`、`vertical/口播-webcoding版.md`：逐段时间轴口播稿
 - 两版均无配音、无烧录字幕，方便自行录音；常规版覆盖法规、课程、靶场、题库、配色、本地档案、代码审计、综合演练、岗位实战和 CTF Hub。
 
@@ -36,7 +36,7 @@
 - gdigrab 以 60fps、wallclock 时间戳捕获 1600×900 画面；`play-short.mjs` 用 CDP 自动完成法规 → 课程 → 靶场 → 题库 → 配色 → 本地档案 → 作战台。
 - 靶场与题库使用 SPA 路由跳转，确保 Flag 场景和密码学工具侧栏真实出现；录制中实际通关「被编码的凭证」，获得 110 XP。
 - ffmpeg 分段拼接，并在 Flag 成功页与本地档案页插入短暂定格；片尾使用二维码卡片；无音轨、无字幕。
-- 输出参数：H.264 High、1600×900、60fps、CRF 20、faststart。
+- 输出参数：H.264 High、1600×900、60fps、CRF 14、faststart（高画质重录版）。
 
 ## 配音建议
 

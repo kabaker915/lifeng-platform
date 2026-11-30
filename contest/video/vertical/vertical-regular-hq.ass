@@ -1,0 +1,33 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Kicker,Microsoft YaHei,33,&H00DFE761,&H00DFE761,&H00101010,&H00000000,0,0,0,0,100,100,1,0,1,0,0,7,90,90,0,1
+Style: Headline,Microsoft YaHei,60,&H00FFFFFF,&H00FFFFFF,&H00101010,&H00000000,1,0,0,0,100,100,0,0,1,0,0,7,90,90,0,1
+Style: Body,Microsoft YaHei,33,&H00C5B7AE,&H00C5B7AE,&H00101010,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,90,90,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.20,0:00:06.00,Kicker,,0,0,0,,{\pos(90,1103)}01 / 法规优先
+Dialogue: 0,0:00:00.20,0:00:06.00,Headline,,0,0,0,,{\pos(90,1155)}先知道红线，再动手
+Dialogue: 0,0:00:00.20,0:00:06.00,Body,,0,0,0,,{\pos(90,1350)}《网络安全法》·《数据安全法》·《个人信息保护法》\N《刑法》第 285 / 286 条
+Dialogue: 0,0:00:06.00,0:00:10.50,Kicker,,0,0,0,,{\pos(90,1103)}02 / 系统课程
+Dialogue: 0,0:00:06.00,0:00:10.50,Headline,,0,0,0,,{\pos(90,1155)}4 门课 · 22 节
+Dialogue: 0,0:00:06.00,0:00:10.50,Body,,0,0,0,,{\pos(90,1350)}Web / 安全运营 / 内网 / 密码学\N每节配检查点，进度自动计入档案
+Dialogue: 0,0:00:10.50,0:00:16.00,Kicker,,0,0,0,,{\pos(90,1103)}03 / 仿真靶场
+Dialogue: 0,0:00:10.50,0:00:16.00,Headline,,0,0,0,,{\pos(90,1155)}在沙箱里真实通关
+Dialogue: 0,0:00:10.50,0:00:16.00,Body,,0,0,0,,{\pos(90,1350)}抓包 · 解码 · 对象枚举 · 请求构造\N注入 / 越权 / 逻辑 / 密码学
+Dialogue: 0,0:00:16.00,0:00:20.00,Kicker,,0,0,0,,{\pos(90,1103)}04 / 题库与工具
+Dialogue: 0,0:00:16.00,0:00:20.00,Headline,,0,0,0,,{\pos(90,1155)}刷题、错题本、限时模考
+Dialogue: 0,0:00:16.00,0:00:20.00,Body,,0,0,0,,{\pos(90,1350)}55 道题 · 8 个主题 · 逐题复盘\N按题型出现的工具与提示
+Dialogue: 0,0:00:20.00,0:00:24.60,Kicker,,0,0,0,,{\pos(90,1103)}05 / 配色与本地档案
+Dialogue: 0,0:00:20.00,0:00:24.60,Headline,,0,0,0,,{\pos(90,1155)}游客也有自己的数据
+Dialogue: 0,0:00:20.00,0:00:24.60,Body,,0,0,0,,{\pos(90,1350)}琥珀 / 赛博 / 海盐 / 紫电 / 森野 / 莫兰迪\N本地快照 · 导出 / 导入 JSON
+Dialogue: 0,0:00:40.60,0:00:45.80,Kicker,,0,0,0,,{\pos(90,1103)}06 / 训练档案
+Dialogue: 0,0:00:40.60,0:00:45.80,Headline,,0,0,0,,{\pos(90,1155)}110 XP，记录每一次通关
+Dialogue: 0,0:00:40.60,0:00:45.80,Body,,0,0,0,,{\pos(90,1350)}通关记录 · 能力雷达 · 本地备份\N登录后自动合并，跨设备继续
