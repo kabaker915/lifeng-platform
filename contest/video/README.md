@@ -8,6 +8,7 @@
 
 ### 抖音专业版（竖版 60fps）
 
+- `lifeng-douyin-pro-60fps-1.56x-dub.mp4`：45.6 秒配音版；云健（激情解说）AI 配音，逐句按分镜时间点对齐，AAC 192k。
 - `lifeng-douyin-pro-60fps-1.56x.mp4`：1080×1920，45.6 秒，60fps，CRF 14；在上一条基础上再提 1.25 倍（合计 1.5625x 原速），约 11 MB。
 - `lifeng-douyin-pro-60fps-1.25x.mp4`：1080×1920，57 秒，60fps，CRF 14；按 1.25x 播放速度重编码（抖音原速观感更紧凑），约 12 MB。
 - `lifeng-douyin-pro-60fps.mp4`：1080×1920，71.2 秒，60fps，CRF 15，约 12 MB；120fps 采集、60fps 输出；10 段分镜、逐段功能文字卡与录屏实时对齐、0.5s 交叉溶解、无配音。
