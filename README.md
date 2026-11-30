@@ -50,9 +50,11 @@ PORT=3002 VITE_API_TARGET=http://localhost:3002 VITE_PORT=5175 npm run dev
 ## 构建与部署
 
 ```bash
-npm run build        # 类型检查 + 前端构建
-npm run build:sites  # Sites 模式构建（VITE_SITES=1）
+npm run build        # 发布用：类型检查 + Sites 模式构建（加载 .env.sites，API 走 /functions/v1/app/api）
+npm run build:local  # 仅本地预览：API 走 /api（代理到本地 Express）
 ```
+
+发布到 Qoder Sites 前必须使用 Sites 模式构建，否则线上会请求 `/api/*` 并全部 404。
 
 `server/` 用于本地开发；`functions/` 是 Qoder Sites 的无服务器后端，二者共用同一套 `content/` 内容（`server/content` 与 `functions/content` 保持同步）。
 
