@@ -72,6 +72,7 @@
 
 - 作品报告：`砺锋LIFENG-StudyHack作品报告.docx`（含三张运行截图、完整开发过程与使用说明）
 - 宣传视频（横版）：`lifeng-promo.mp4`（31.8 秒，1600×900，60fps，无配音/无字幕）
+- 抖音专业版（竖版 60fps）：`lifeng-douyin-pro-60fps.mp4`（1080×1920，71.2 秒，逐段功能文字卡与录屏对齐，无配音）
 - 竖版常规版（90fps 插帧）：`vertical/lifeng-vertical-regular-90fps.mp4`（1080×1920，48.3 秒，无配音）
 - 竖版 Web Coding 版（90fps 插帧）：`vertical/lifeng-vertical-webcoding-90fps.mp4`（1080×1920，48 秒，无配音）
 - 两版口播稿：`vertical/口播-常规版.md`、`vertical/口播-webcoding版.md`

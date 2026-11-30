@@ -6,6 +6,10 @@
 - `cover.png`：1600×900 视频封面
 - `outro.png`：片尾卡（视频中已使用，可单独复用）
 
+### 抖音专业版（竖版 60fps）
+
+- `lifeng-douyin-pro-60fps.mp4`：1080×1920，71.2 秒，60fps，CRF 15，约 12 MB；120fps 采集、60fps 输出；10 段分镜、逐段功能文字卡与录屏实时对齐、0.5s 交叉溶解、无配音。
+
 ### 竖版 90fps 双版本（见 `vertical/`）
 
 - `vertical/lifeng-vertical-regular-90fps.mp4`：1080×1920，48.3 秒，90fps，常规宣传版；blend 插帧，CRF 14 高码率重制（约 17 MB）

@@ -16,3 +16,6 @@ qr.png
 *.html
 hq/
 vertical/hq/
+pro/parts/
+pro/raw*.mkv
+pro/*.jpg
