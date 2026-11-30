@@ -6,6 +6,13 @@
 - `cover.png`：1600×900 视频封面
 - `outro.png`：片尾卡（视频中已使用，可单独复用）
 
+### 竖版 90fps 双版本（见 `vertical/`）
+
+- `vertical/lifeng-vertical-regular-90fps.mp4`：1080×1920，48.3 秒，90fps，常规宣传版；blend 插帧
+- `vertical/lifeng-vertical-webcoding-90fps.mp4`：1080×1920，48 秒，90fps，Web Coding 技术版；blend 插帧
+- `vertical/口播-常规版.md`、`vertical/口播-webcoding版.md`：逐段时间轴口播稿
+- 两版均无配音、无烧录字幕，方便自行录音；常规版覆盖法规、课程、靶场、题库、配色、本地档案、代码审计、综合演练、岗位实战和 CTF Hub。
+
 视频是**真实界面录屏**，不是 AI 生成的伪 UI；所有训练资产均为虚构 `.test` 环境。画面保持干净，方便你后续自己配音或加字幕。
 
 > 120fps 在当前无头/桌面捕获环境下不稳定；这一版按 60fps 稳定输出，适合短视频平台实时播放。需要 120fps 可在此基础上插帧或重录。

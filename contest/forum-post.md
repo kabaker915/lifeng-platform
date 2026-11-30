@@ -71,7 +71,10 @@
 ## 七、附件
 
 - 作品报告：`砺锋LIFENG-StudyHack作品报告.docx`（含三张运行截图、完整开发过程与使用说明）
-- 宣传视频：`lifeng-promo.mp4`（31.8 秒，1600×900，60fps，无配音/无字幕，便于自行配音）
+- 宣传视频（横版）：`lifeng-promo.mp4`（31.8 秒，1600×900，60fps，无配音/无字幕）
+- 竖版常规版（90fps 插帧）：`vertical/lifeng-vertical-regular-90fps.mp4`（1080×1920，48.3 秒，无配音）
+- 竖版 Web Coding 版（90fps 插帧）：`vertical/lifeng-vertical-webcoding-90fps.mp4`（1080×1920，48 秒，无配音）
+- 两版口播稿：`vertical/口播-常规版.md`、`vertical/口播-webcoding版.md`
 - 视频封面：`cover.png`（1600×900）
 - 运行截图：作战台（手机端）、六套配色面板、系统课程目录
 - 致大家的一封信：`letter.md`（同时收录在报告附录）

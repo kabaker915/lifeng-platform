@@ -91,7 +91,10 @@ Required Notice: Copyright 2026 kabaker915 (砺锋 LIFENG). Licensed under the P
 
 - `contest/forum-post.md`：StudyHack 作品帖（可直接粘贴到论坛，发布前替换 Qoder 账号/截图附件）
 - `contest/砺锋LIFENG-StudyHack作品报告.docx`：带截图的完整作品报告
-- `contest/video/lifeng-promo.mp4`：31.8 秒、60fps 真实界面演示（无配音，便于自行配音）
+- `contest/video/lifeng-promo.mp4`：31.8 秒、60fps 横版演示（无配音，便于自行配音）
+- `contest/video/vertical/lifeng-vertical-regular-90fps.mp4`：48.3 秒、90fps 竖版常规宣传版
+- `contest/video/vertical/lifeng-vertical-webcoding-90fps.mp4`：48 秒、90fps 竖版 Web Coding 技术版
+- `contest/video/vertical/口播-常规版.md`、`口播-webcoding版.md`：两版口播稿
 - `contest/video/cover.png`：视频封面
 - `contest/letter.md`：致大家的一封信
 - `contest/screenshots/`：报告使用的运行截图

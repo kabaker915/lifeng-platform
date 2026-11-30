@@ -93,6 +93,23 @@ export function Mission() {
     setAnswers(next);
   }, [phase, data]);
 
+  useEffect(() => {
+    if (!data?.state.canSubmitReport) return;
+    if (!autosaveReady.current) {
+      autosaveReady.current = true;
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      try {
+        await api('/mission/report', { method: 'PUT', body: draft });
+        setSavedAt(new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+      } catch {
+        // 自动保存失败时保留手动保存入口，不打断编辑。
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [draft, data?.state.canSubmitReport]);
+
   if (error) {
     return (
       <div>
@@ -160,23 +177,6 @@ export function Mission() {
   };
 
   const nextOpenPhase = mission.phases.find((p) => !state.tasks[p.id]?.done);
-
-  useEffect(() => {
-    if (!data?.state.canSubmitReport) return;
-    if (!autosaveReady.current) {
-      autosaveReady.current = true;
-      return;
-    }
-    const timer = window.setTimeout(async () => {
-      try {
-        await api('/mission/report', { method: 'PUT', body: draft });
-        setSavedAt(new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
-      } catch {
-        // 自动保存失败时保留手动保存入口，不打断编辑。
-      }
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [draft, data?.state.canSubmitReport]);
 
   const saveDraft = async (silent = false) => {
     if (!data) return;
