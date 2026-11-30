@@ -46,6 +46,7 @@
 
 ## 素材
 
+- `cover-vertical.png`：竖版视频封面（1080×1920，AI 底图 + 站点同款排版；`cover.html` 为本地排版源文件）
 - `bg.png`：竖屏背景模板
 - `card-hunt.png` / `card-mission.png` / `card-career.png` / `card-ctfhub.png`：功能卡
 - `outro.png`：竖屏片尾
